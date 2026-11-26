@@ -48,4 +48,18 @@ if (
   process.exit(1);
 }
 
+// Every post must be a well-formed X status URL before it is passed on:
+// https://x.com/<handle>/status/<digits>. A mistyped or foreign URL would
+// be refused by the gate, so fail loudly here naming the bad URL.
+const postUrl = /^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/\d+$/;
+const posts = (parsed as { posts: unknown[] }).posts;
+for (const url of posts) {
+  if (typeof url !== 'string' || !postUrl.test(url)) {
+    console.error(
+      `POSTS.json contains an invalid X post URL: ${String(url)} (expected https://x.com/<handle>/status/<digits>)`,
+    );
+    process.exit(1);
+  }
+}
+
 writeFileSync(target, data);
